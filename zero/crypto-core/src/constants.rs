@@ -162,27 +162,28 @@ pub fn validate_domain_tag(tag: &[u8]) -> Result<()> {
     if tag.is_empty() {
         return Err(crate::error::Error::InvalidDomainTag("empty tag".into()));
     }
-    // Tags are ASCII: upper case words, digits, '-', '_', and a lower case version
-    // marker such as "v1". Example: ZERO-AEAD-v1-MSG-ENCRYPT.
+    // Tags are ASCII, upper case, versioned (spec 0001). Every '-' separated segment is either
+    // an upper case word (A-Z, 0-9, '_') or the version marker "v" followed by digits, which is
+    // the only place a lower case letter may appear. Example: ZERO-AEAD-v1-MSG-ENCRYPT.
+    // One spelling per context: "ZERO-AEAD-v1-msg-encrypt" is rejected, not a second valid tag.
     let tag_str = std::str::from_utf8(tag)
         .map_err(|_| crate::error::Error::InvalidDomainTag("non-ASCII tag".into()))?;
-    let chars_ok = tag_str
-        .chars()
-        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
-    if !chars_ok {
+    let is_word = |s: &str| {
+        !s.is_empty()
+            && s.bytes()
+                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+    };
+    let is_version = |s: &str| {
+        s.len() > 1 && s.starts_with('v') && s.bytes().skip(1).all(|b| b.is_ascii_digit())
+    };
+    let segments: Vec<&str> = tag_str.split('-').collect();
+    if !segments.iter().all(|s| is_word(s) || is_version(s)) {
         return Err(crate::error::Error::InvalidDomainTag(
             "invalid characters".into(),
         ));
     }
-    // Must carry a version marker: "-v" followed by at least one digit.
-    let has_version = tag_str
-        .as_bytes()
-        .windows(2)
-        .any(|w| w[0] == b'-' && w[1] == b'v')
-        && tag_str
-            .split("-v")
-            .nth(1)
-            .is_some_and(|rest| rest.as_bytes().first().is_some_and(u8::is_ascii_digit));
+    // Must carry a version marker after the first segment: "-v" followed by digits.
+    let has_version = segments.iter().skip(1).any(|s| is_version(s));
     if !has_version {
         return Err(crate::error::Error::InvalidDomainTag(
             "missing version".into(),
@@ -212,6 +213,16 @@ mod tests {
         assert!(validate_domain_tag(b"ZERO-AEAD-MSG-ENCRYPT").is_err());
         assert!(validate_domain_tag(b"ZERO-AEAD-vX-MSG").is_err());
         assert!(validate_domain_tag(b"ZERO-AEAD-v1-MSG-ENCRYPT\x00").is_err());
+    }
+
+    #[test]
+    fn test_domain_tags_reject_lower_case_words() {
+        // Only the version marker may be lower case, so each context has one spelling.
+        assert!(validate_domain_tag(b"ZERO-AEAD-v1-msg-encrypt").is_err());
+        assert!(validate_domain_tag(b"zero-AEAD-v1-MSG").is_err());
+        assert!(validate_domain_tag(b"ZERO-AEAD-v1x-MSG").is_err());
+        assert!(validate_domain_tag(b"ZERO--AEAD-v1-MSG").is_err());
+        assert!(validate_domain_tag(b"ZERO-AEAD-v12-MSG_2").is_ok());
     }
 
     #[test]
