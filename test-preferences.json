@@ -1,0 +1,11 @@
+{
+  "tool": "cargo test",
+  "gate": null,
+  "additionalTools": [],
+  "e2eTool": "none",
+  "testDir": "zero/<crate>/tests/ for black box tests, #[cfg(test)] modules beside the source for unit tests",
+  "filePattern": "*.rs",
+  "packageManager": "cargo",
+  "runCommand": "make -C zero test",
+  "runAfterWrite": true
+}
