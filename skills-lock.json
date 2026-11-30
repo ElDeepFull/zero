@@ -22,6 +22,13 @@
       "skillPath": "skills/check/SKILL.md",
       "computedHash": "b166c17b685e88bdb6f0948f73677f5552622e71ee80bbed0a0cb9c38432b775"
     },
+    "constant-time-analysis": {
+      "source": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "sourceType": "github",
+      "skillPath": "plugins/constant-time-analysis/skills/constant-time-analysis/SKILL.md",
+      "computedHash": "b2577b92161a1c35ca6327518c85760efd697efb6ff8e6d4be52e272f0cf8a87"
+    },
     "debug": {
       "source": "ElDeepFull/skills",
       "commit": "4a62b76177eee1a96a812f41edae22643c584000",
@@ -43,12 +50,26 @@
       "skillPath": "skills/document/SKILL.md",
       "computedHash": "840abaa7b6de212932138e2e3a904b980de785b3b3d4f95c23716db4196c5d08"
     },
+    "property-based-testing": {
+      "source": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "sourceType": "github",
+      "skillPath": "plugins/property-based-testing/skills/property-based-testing/SKILL.md",
+      "computedHash": "1fadba845ba4a8f8916bb58f5b61dda6142780851ffb6a5a5ff82574b7798bfa"
+    },
     "scope": {
       "source": "ElDeepFull/skills",
       "commit": "4a62b76177eee1a96a812f41edae22643c584000",
       "sourceType": "github",
       "skillPath": "skills/scope/SKILL.md",
       "computedHash": "4ef794687dcebeb3493ac260d474e424bbb3da858b5455aacf61f40c02ff3d9f"
+    },
+    "supply-chain-risk-auditor": {
+      "source": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "sourceType": "github",
+      "skillPath": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor/SKILL.md",
+      "computedHash": "8a15fe1e5cb75e02781bcf4d823a3ea32095c2e16c964c49182312f666aff866"
     },
     "sync": {
       "source": "ElDeepFull/skills",
@@ -63,6 +84,20 @@
       "sourceType": "github",
       "skillPath": "skills/test/SKILL.md",
       "computedHash": "1f5e2b7c8fc136a9f1d0205a7bff592caf1a29faca6897b8d739bcbdaed3e622"
+    },
+    "wycheproof": {
+      "source": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "sourceType": "github",
+      "skillPath": "plugins/testing-handbook-skills/skills/wycheproof/SKILL.md",
+      "computedHash": "a859a5519f41a3da685dc566f71b1234c5bf2d5e555624ece416301cac195bb8"
+    },
+    "zeroize-audit": {
+      "source": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "sourceType": "github",
+      "skillPath": "plugins/zeroize-audit/skills/zeroize-audit/SKILL.md",
+      "computedHash": "1c5129ed15b742f70ef4d8d0a25b540f4953333fdd1a6aec82bdf3f9d20279ff"
     }
   }
 }
