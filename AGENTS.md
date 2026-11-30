@@ -42,6 +42,12 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`. Crates cite the spe
 - Default features must build and test without network, Tor, or system libraries (no OpenSSL, no system SQLite).
 - Module docs open with what the module guarantees and why; comments explain intent, in plain English.
 
+## Git
+
+- integration: on
+- base branch: `Development` (all work and commits go here, or on branches cut from it)
+- `main`: never commit or push to it directly; merging into `main` is the engineer's call
+
 ## Agent skills
 
 - [scope](.claude/skills/scope/), [audit](.claude/skills/audit/), [architect](.claude/skills/architect/), [develop](.claude/skills/develop/), [check](.claude/skills/check/), [test](.claude/skills/test/), [document](.claude/skills/document/), [sync](.claude/skills/sync/), [debug](.claude/skills/debug/): `ElDeepFull/skills`, the engineering workflow (scope, specs, build, verify, review, sync)
