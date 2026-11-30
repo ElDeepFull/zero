@@ -343,7 +343,6 @@ Client learns: which of their contacts are on Zéro (via v_i match)
 
 **Project sources** (verifiable, in this repo):
 - `docs/scope/scope.md` — Foundation #1 requirement
-- `WORKFLOW.md` — GA tier requirements
 
 **Practices & standards**:
 - Signal Protocol specification (Double Ratchet, X3DH, Sesame)
