@@ -6,7 +6,7 @@ members = ["client", "crypto-core", "relay", "transport"]
 version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/zero-network/zero"
+repository = "https://github.com/ElDeepFull/zero"
 rust-version = "1.92"
 
 [workspace.dependencies]
