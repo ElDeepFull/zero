@@ -1,24 +1,24 @@
-# Scope: Zéro — Réseau social zéro-confiance, zéro-métadonnées
+# Scope: Zéro — Zero-trust, zero-metadata social network
 
-Un réseau social de **publication publique** avec interface type Facebook/Twitter/TikTok, où **le contenu publié est public par définition, mais le graphe social, la lecture et les messages privés ne le sont pas**.
+A **public publishing** social network with a Facebook/Twitter/TikTok style interface, where **published content is public by definition, but the social graph, reading activity and private messages are not**.
 
-**Promesse de sécurité, formulée comme un test.** Le produit doit rendre impossible ce scénario : l'État lit un post public, veut arrêter son auteur, et demande à la plateforme « qui est ce compte ? ». La plateforme ne doit **rien avoir à répondre** : ni numéro de téléphone, ni email, ni IP de publication, ni IP de lecture, ni identifiant d'appareil stable, ni moyen de paiement rattaché. L'État peut lire le contenu, puisqu'il est public. Il ne doit pas pouvoir remonter du contenu à une personne.
+**Security promise, stated as a test.** The product must make this scenario impossible: the state reads a public post, wants to arrest its author, and asks the platform "who is this account?". The platform must have **nothing to answer**: no phone number, no email, no publishing IP, no reading IP, no stable device identifier, no linked payment method. The state can read the content, since it is public. It must not be able to trace the content back to a person.
 
-Ce que cela exige, canal par canal :
+What this requires, channel by channel:
 
-| Canal d'attribution | Exigence | Pourquoi c'est le canal réel |
+| Attribution channel | Requirement | Why it is the real channel |
 |---|---|---|
-| Inscription | aucune PII, aucune vérification par téléphone ou email | c'est le premier point de réquisition sur Facebook, VK, TikTok |
-| Publication | l'IP de l'auteur ne doit pas être vue par un relais | une IP = un abonné = un nom, via le fournisseur d'accès |
-| Lecture | l'IP du lecteur ne doit pas être vue par un relais | le profilage de lecture est la deuxième moitié du pistage |
-| Notifications | aucun identifiant d'appareil stable chez un fournisseur de push | un jeton APNs/FCM relie un appareil, pas un anonyme |
-| Distribution | téléchargement de l'app non rattaché à un compte nominatif | un store qui sait qui a installé l'app est un canal d'attribution |
-| Paiement | aucun moyen de paiement rattaché à un compte | contrairement à ce qu'on croit, le paiement est un identifiant civil |
-| Saisie d'appareil | stockage local chiffré, clé dans l'enclave, verrouillage | c'est ainsi qu'un État atteint un compte pseudonyme |
+| Sign up | no PII, no phone or email verification | it is the first point of legal demand on Facebook, VK, TikTok |
+| Publishing | no relay sees the author's IP | one IP = one subscriber = one name, via the ISP |
+| Reading | no relay sees the reader's IP | reading profiles are the second half of tracking |
+| Notifications | no stable device identifier held by a push provider | an APNs/FCM token links to a device, not to an anonymous user |
+| Distribution | app download not tied to a named account | a store that knows who installed the app is an attribution channel |
+| Payment | no payment method tied to an account | contrary to common belief, payment is a civil identifier |
+| Device seizure | encrypted local storage, key in the secure enclave, lock | this is how a state reaches a pseudonymous account |
 
-**Hors de portée, et il faut le dire.** Un auteur qui se désigne lui-même par ce qu'il écrit (« je suis le maire de X »). Aucune cryptographie ne protège de ça, et prétendre le contraire serait malhonnête.
+**Out of reach, and it must be said.** An author who identifies themselves through what they write ("I am the mayor of X"). No cryptography protects against that, and claiming otherwise would be dishonest.
 
-Architecture : relais aveugles + clients de confiance. Identité : username + QR/Link + PSI optionnel. Aucune PII requise.
+Architecture: blind relays + trusted clients. Identity: username + QR/Link + optional PSI. No PII required.
 
 **Build approach:** Tracer Bullet (thin end-to-end thread through every layer first, then thicken)
 **Workflow:** GA (check verify → test → check review → document after develop)
@@ -177,7 +177,7 @@ Out of scope for current build pass, kept so the plan stays honest.
 ## Completion report block
 
 ```
-## /scope plan · Zéro — Réseau social zéro-confiance, zéro-métadonnées
+## /scope plan · Zéro — Zero-trust, zero-metadata social network
 
 **10 features planned (0 already on scope, 5 deferred), build approach Tracer Bullet, workflow GA.**
 Next: /clear, then `/architect cryptographic foundations & protocols`
