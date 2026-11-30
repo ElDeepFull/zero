@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package zero.crypto.v1;
+
+
+import "crypto.proto";
+
+// ============================================================================
+// X3DH / PQXDH Session Initiation
+// ============================================================================
+
+message X3DHInitiation {
+  // Alice -> Bob (sent via relay, encrypted to Bob's prekey bundle)
+  HybridKEMPublicKey alice_identity_key = 1;      // Alice's IK (hybrid)
+  HybridKEMPublicKey alice_ephemeral_key = 2;     // Alice's EK (hybrid, fresh)
+  HybridKEMPublicKey bob_signed_prekey = 3;       // Bob's SPK (hybrid)
+  bytes bob_spk_signature = 4;                    // Bob's SPK sig by DIK
+  HybridKEMPublicKey bob_one_time_prekey = 5;     // Bob's OPK (hybrid, optional)
+  bytes bob_opk_signature = 6;                    // Bob's OPK sig by DIK (if OPK used)
+  bytes alice_ik_signature = 7;                   // Alice's IK signs the initiation
+}
+
+// ============================================================================
+// Double Ratchet
+// ============================================================================
+
+message RatchetHeader {
+  // Sent with every message
+  HybridKEMPublicKey dh_ratchet_pub = 1;   // Current DH ratchet public key (hybrid)
+  uint32 prev_chain_len = 2;               // Message count in previous sending chain
+  uint32 msg_num = 3;                      // Message number in current chain (0-indexed)
+}
+
+message RatchetMessage {
+  RatchetHeader header = 1;
+  AEADCiphertext ciphertext = 2;           // Encrypted plaintext (message content)
+}
+
+message SessionKeys {
+  // Derived from X3DH/PQXDH
+  bytes root_key = 1;          // 32 bytes
+  bytes chain_key_send = 2;    // 32 bytes
+  bytes chain_key_recv = 3;    // 32 bytes
+  HybridKEMPublicKey their_dh_pub = 4;  // Remote party's current DH ratchet public
+  uint32 send_counter = 5;     // Messages sent in current chain
+  uint32 recv_counter = 6;     // Messages received in current chain
+  uint32 prev_chain_len = 7;   // Length of previous sending chain
+}
+
+// ============================================================================
+// Group Messaging (Sender Keys - simplified v1)
+// ============================================================================
+
+message SenderKeyState {
+  bytes sender_key = 1;           // 32 bytes (chain key for this sender)
+  uint32 message_num = 2;         // Message counter
+  bytes signature_key = 3;        // Ed25519 private key for signing messages
+}
+
+message GroupMessage {
+  string group_id = 1;
+  string sender_device_id = 2;
+  uint64 timestamp = 3;
+  AEADCiphertext ciphertext = 4;
+  bytes signature = 5;            // Ed25519 signature over (group_id || sender || timestamp || ciphertext)
+}

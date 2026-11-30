@@ -1,0 +1,34 @@
+[package]
+name = "zero-transport"
+description = "Anonymous transport for Zéro: Tor circuits with per class isolation, no direct fallback"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "zero_transport"
+
+[dependencies]
+async-trait = "0.1"
+
+# The Arti implementation is optional so the workspace builds and tests without a
+# Tor network, a toolchain surprise, or a 200 crate dependency tree.
+arti-client = { version = "0.39", default-features = false, features = ["tokio", "rustls"], optional = true }
+# Not used directly: pulled in so its `static` feature unifies with arti-client's tree and
+# SQLite is compiled from source. Without this the link needs a system libsqlite3, which does
+# not exist on mobile targets and varies by distro on desktop.
+tor-dirmgr = { version = "0.39", default-features = false, features = ["static"], optional = true }
+# arti-client does not re-export its runtime type, so naming TorClient<R> needs it directly.
+tor-rtcompat = { version = "0.39", default-features = false, features = ["tokio", "rustls"], optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "time", "io-util"], optional = true }
+
+[dev-dependencies]
+zero-relay = { path = "../relay" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+hex.workspace = true
+
+[features]
+default = []
+arti = ["dep:arti-client", "dep:tor-dirmgr", "dep:tor-rtcompat", "dep:tokio"]

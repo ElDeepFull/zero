@@ -1,0 +1,148 @@
+syntax = "proto3";
+
+package zero.crypto.v1;
+
+// ============================================================================
+// Primitive constants and domain separation
+// ============================================================================
+
+message DomainTag {
+  string value = 1;
+}
+
+message PrimitiveSuite {
+  string version = 1;
+  string aead = 2;           // "ChaCha20-Poly1305"
+  string kem = 3;            // "X25519||ML-KEM-768"
+  string signature = 4;      // "Ed25519||ML-DSA-65"
+  string hash = 5;           // "BLAKE3"
+  string kdf = 6;            // "HKDF-SHA256"
+  string vrf = 7;            // "ECVRF-EDWARDS25519-SHA512-TAI"
+  string psi = 8;            // "OPRF-ristretto255-SHA512"
+}
+
+// ============================================================================
+// Key material
+// ============================================================================
+
+message KeyPair {
+  bytes public_key = 1;
+  bytes secret_key = 2;
+}
+
+message HybridKEMPublicKey {
+  bytes x25519_pk = 1;       // 32 bytes
+  bytes ml_kem_pk = 2;       // 1184 bytes (ML-KEM-768)
+}
+
+message HybridKEMSecretKey {
+  bytes x25519_sk = 1;       // 32 bytes
+  bytes ml_kem_sk = 2;       // 2400 bytes (ML-KEM-768)
+}
+
+message HybridKEMCiphertext {
+  bytes x25519_ct = 1;       // 32 bytes (shared secret)
+  bytes ml_kem_ct = 2;       // 1088 bytes (ML-KEM-768)
+}
+
+message CompositeSignaturePublicKey {
+  bytes ed25519_pk = 1;      // 32 bytes
+  bytes ml_dsa_pk = 2;       // 1952 bytes (ML-DSA-65)
+}
+
+message CompositeSignatureSecretKey {
+  bytes ed25519_sk = 1;      // 64 bytes (Ed25519 expanded)
+  bytes ml_dsa_sk = 2;       // 3309 bytes (ML-DSA-65)
+}
+
+message CompositeSignature {
+  bytes ed25519_sig = 1;     // 64 bytes
+  bytes ml_dsa_sig = 2;      // ~2420 bytes (ML-DSA-65)
+}
+
+message CompositeSignatureKeyPair {
+  CompositeSignaturePublicKey public_key = 1;
+  CompositeSignatureSecretKey secret_key = 2;
+}
+
+message VRFKeyPair {
+  bytes public_key = 1;      // 32 bytes (ristretto255)
+  bytes secret_key = 2;      // 32 bytes (ristretto255)
+}
+
+message VRFOutput {
+  bytes output = 1;          // 64 bytes
+  bytes proof = 2;           // 64 bytes
+}
+
+// ============================================================================
+// Key hierarchy
+// ============================================================================
+
+message MasterIdentityKey {
+  CompositeSignatureKeyPair keypair = 1;
+  bytes backup_shards = 2;   // Encrypted Shamir shards (3-of-5)
+}
+
+message DeviceIdentityKey {
+  string device_id = 1;
+  CompositeSignatureKeyPair keypair = 2;
+  bytes dpk_signature = 3;   // Signed by Device Provisioning Key
+  uint64 created_at = 4;
+  uint64 expires_at = 5;
+}
+
+message PrekeyBundle {
+  string device_id = 1;
+  HybridKEMPublicKey identity_key = 2;      // IK (hybrid)
+  HybridKEMPublicKey signed_prekey = 3;     // SPK (hybrid, rotated weekly)
+  bytes spk_signature = 4;                  // Signed by DIK
+  repeated HybridKEMPublicKey one_time_prekeys = 5; // OPKs (hybrid, batch 100)
+  uint64 generated_at = 6;
+}
+
+message BackupRecoveryKey {
+  bytes encrypted_mik_shards = 1;  // Encrypted with user passphrase + device PIN
+  bytes salt = 2;                  // For HKDF derivation
+  uint32 iteration_count = 3;      // Argon2id iterations
+}
+
+// ============================================================================
+// AEAD
+// ============================================================================
+
+message AEADCiphertext {
+  bytes nonce = 1;         // 12 bytes (96 bits)
+  bytes ciphertext = 2;    // Variable
+  bytes tag = 3;           // 16 bytes (128 bits)
+}
+
+// ============================================================================
+// PSI (OPPRF)
+// ============================================================================
+
+message OPRFRequest {
+  bytes blinded_element = 1;  // 32 bytes (ristretto255)
+}
+
+message OPRFResponse {
+  bytes evaluated_element = 1;  // 32 bytes (ristretto255)
+}
+
+message OPRFBatchRequest {
+  repeated bytes blinded_elements = 1;  // Min 100, max 1000
+}
+
+message OPRFBatchResponse {
+  repeated bytes evaluated_elements = 1;  // Same order as request
+}
+
+// ============================================================================
+// Versioned envelope (all wire messages wrapped in this)
+// ============================================================================
+
+message Envelope {
+  uint32 version = 1;              // Protocol version
+  bytes payload = 2;               // Serialized inner message
+  bytes signature = 3;             // Optional: composite sig over (version || payload)
+}

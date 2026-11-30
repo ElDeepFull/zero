@@ -1,0 +1,5 @@
+# Pinned toolchain: arti-client 0.39 and its tree need a recent rustc, and a security
+# product must build identically on every machine. Docker images use the same pin.
+[toolchain]
+channel = "1.92.0"
+components = ["rustfmt", "clippy"]

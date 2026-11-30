@@ -1,0 +1,22 @@
+[package]
+name = "zero-client"
+description = "Client side state for Zéro: the local follow list, which the network never sees"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "zero_client"
+
+[dependencies]
+# Hashing only: the client state must stay auditable and free of the crypto stack it does not
+# need. Account ids are a hash of a public key, nothing more.
+blake3.workspace = true
+
+[dev-dependencies]
+# Used by the no-egress test, to prove that following produces no network attempt.
+zero-transport = { path = "../transport" }
+async-trait = "0.1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

@@ -1,0 +1,49 @@
+[package]
+name = "zero-crypto-core"
+description = "Core cryptographic primitives and protocols for the Zéro network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "zero_crypto_core"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+chacha20poly1305.workspace = true
+aead.workspace = true
+hkdf.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+blake3.workspace = true
+subtle.workspace = true
+zeroize.workspace = true
+rand.workspace = true
+rand_core.workspace = true
+getrandom.workspace = true
+curve25519-dalek.workspace = true
+ed25519-dalek.workspace = true
+x25519-dalek.workspace = true
+ml-kem.workspace = true
+pqcrypto-dilithium.workspace = true
+pqcrypto-traits.workspace = true
+argon2.workspace = true
+sharks.workspace = true
+prost.workspace = true
+bytes.workspace = true
+thiserror.workspace = true
+
+[build-dependencies]
+prost-build = "0.13"
+protoc-bin-vendored = "3"
+
+[dev-dependencies]
+hex.workspace = true
+
+[features]
+default = ["std"]
+std = []
+wasm = []
+ffi = []

@@ -1,0 +1,21 @@
+# Build artifacts and local caches
+
+# Rust
+/zero/target/
+
+# Scratch builds and tool config written inside the workspace
+/.probe/
+/.docker-config/
+
+# Local cargo home (the machine's ~/.cargo is read-only here, so builds use a
+# workspace local CARGO_HOME; see zero/README.md)
+/.cargohome/
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
+.install-test/
+
+# Reference clone, kept out of this repository
+/skills-repo/

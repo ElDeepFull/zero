@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package zero.crypto.v1;
+
+
+import "crypto.proto";
+
+// ============================================================================
+// PSI (Private Set Intersection) - OPPRF based
+// ============================================================================
+
+// Client -> Server: Blinded contact hashes
+message PSIClientRequest {
+  string client_id = 1;                    // Anonymous client identifier (VRF output)
+  repeated bytes blinded_hashes = 2;       // Blinded phone/email hashes (ristretto255, min 100, max 1000)
+  uint64 request_epoch = 3;                // For rate limiting / key rotation
+}
+
+// Server -> Client: Evaluated OPRF outputs
+message PSIServerResponse {
+  repeated bytes evaluated_hashes = 1;     // Same order as request (ristretto255)
+  uint64 server_epoch = 2;                 // OPRF key epoch
+}
+
+// Client -> Server: Query for matches (after unblinding)
+message PSIQueryRequest {
+  string client_id = 1;
+  repeated bytes oprf_outputs = 2;         // Unblinded OPRF outputs (v = h^k)
+  uint64 request_epoch = 3;
+}
+
+// Server -> Client: Matching usernames
+message PSIQueryResponse {
+  repeated PSIMatch matches = 1;
+}
+
+message PSIMatch {
+  bytes oprf_output = 1;           // The OPRF output that matched
+  string username = 2;             // Username (human-readable)
+  HybridKEMPublicKey identity_key = 3;  // User's current IK (hybrid)
+  bytes ik_signature = 4;          // IK signature over (username || IK || epoch)
+  uint64 key_epoch = 5;            // Key rotation epoch
+}
+
+// Server-side: OPRF key rotation
+message OPRFKeyRotation {
+  uint64 old_epoch = 1;
+  uint64 new_epoch = 2;
+  bytes old_public_key = 3;        // ristretto255 public key
+  bytes new_public_key = 4;        // ristretto255 public key
+  bytes rotation_signature = 5;    // Signed by master OPRF key
+}

@@ -1,0 +1,20 @@
+[package]
+name = "zero-relay"
+description = "Blind blob relay for the Zéro network: opaque handles, no addresses, no logs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "zero_relay"
+
+[dependencies]
+# Deliberately the only dependency. A relay operator must be able to audit this
+# crate in one sitting, so the binary stays tiny and the tree stays shallow.
+blake3.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
